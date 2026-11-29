@@ -1,0 +1,30 @@
+শুধু Firebase প্রজেক্ট `pzs-93c0b` (ফলাফল পোর্টাল)-এর জন্য।
+
+## কেন দরকার
+ফলাফল পোর্টাল থেকে "রুটিন ওয়েবসাইটে প্রকাশ করুন" এবং "শিক্ষার্থীদের জন্য প্রকাশ" বাটন `publishedMeta` ও `publishedResults`-এ লেখে।
+এই দুটিতে লেখার অনুমতি না থাকলে বাটন চাপলে "প্রকাশ হয়নি: Missing or insufficient permissions" আসে।
+
+## কী করবেন
+Firebase Console → pzs-93c0b → Firestore Database → Rules।
+বিদ্যমান কিছু মুছবেন না। `match /databases/{database}/documents { ... }`-এর ভেতরে নিচের অংশ যোগ করুন
+(আগে এই দুই collection-এর পুরনো `match` থাকলে সেটি মুছে এইটি বসান, নইলে একই path দুইবার হবে), তারপর **Publish** চাপুন।
+
+    function isPortalOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'farhanrhyme21@outlook.com';
+    }
+
+    // শিক্ষার্থীরা শুধু নির্দিষ্ট ডকুমেন্ট ধরে পড়বে; লেখা/মোছা শুধু পোর্টালের মালিক
+    match /publishedResults/{id} {
+      allow get: if true;
+      allow write: if isPortalOwner();
+    }
+    match /publishedMeta/{id} {
+      allow get: if true;
+      allow write: if isPortalOwner();
+    }
+
+নোট:
+- ইমেইলটি অবশ্যই সেটাই হতে হবে যা দিয়ে ফলাফল পোর্টালে লগইন করেন (পোর্টালের OWNERS তালিকার ইমেইল)।
+- `isPortalOwner()` ফাংশনটি `match /databases/...`-এর ভেতরে, অন্য match ব্লকের বাইরে বসাবেন।
+- Rules-এর শেষে `}` দুটি আছে কিনা মিলিয়ে নিন।
