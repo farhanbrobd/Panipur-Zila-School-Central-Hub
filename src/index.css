@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* নোটিশের ছাপার কপি: পর্দায় লুকানো; পপআপ খোলা থাকলে প্রিন্টে শুধু এটিই ছাপা হয় */
+#notice-print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm 16mm; }
+  body.printing-notice > *:not(#notice-print-root) { display: none !important; }
+  body.printing-notice { background: #fff !important; }
+  body.printing-notice #notice-print-root {
+    display: block !important; color: #000; font-family: 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', system-ui, sans-serif;
+    font-size: 13pt; line-height: 1.75;
+  }
+  #notice-print-root .np-head { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; padding-bottom: 6px; }
+  #notice-print-root .np-logo { width: 64px; height: 64px; object-fit: contain; }
+  #notice-print-root .np-school { font-size: 22pt; font-weight: 800; color: #0F2942; line-height: 1.3; }
+  #notice-print-root .np-addr { font-size: 11pt; }
+  #notice-print-root .np-word { display: inline-block; margin-top: 6px; font-size: 14pt; font-weight: 700; text-decoration: underline; }
+  #notice-print-root .np-meta { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 10px; font-size: 12pt; }
+  #notice-print-root .np-subject { font-weight: 700; margin-bottom: 10px; }
+  #notice-print-root .np-cls { font-weight: 400; color: #444; }
+  #notice-print-root .np-body { white-space: pre-line; text-align: justify; }
+  #notice-print-root .np-sign { display: flex; justify-content: space-between; gap: 40px; margin-top: 48px; page-break-inside: avoid; }
+  #notice-print-root .np-sign-box { flex: 1; text-align: center; }
+  #notice-print-root .np-sign-img { height: 52px; }
+  #notice-print-root .np-sign-img img { height: 52px; margin: 0 auto; object-fit: contain; }
+  #notice-print-root .np-sign-line { border-top: 1px solid #000; padding-top: 2px; font-weight: 700; font-size: 12pt; }
+  #notice-print-root .np-sign-name { font-size: 11pt; }
+  #notice-print-root .np-copy { margin-top: 28px; font-size: 11pt; font-weight: 600; page-break-inside: avoid; }
+}
