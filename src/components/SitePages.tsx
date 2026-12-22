@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { fetchNoticePdf } from '../firebase/noticeFiles';
+import { fetchNoticeFileList, fetchNoticeFile } from '../firebase/results';
 import {
   Building2, History, Target, Sparkles, UserCheck, Users, Award, BookOpen, GraduationCap,
   Quote, Calendar, Clock, CheckCircle, ArrowRight, Info, Trophy, Layers, MapPin, Phone,
@@ -100,6 +101,34 @@ export async function viewNotice(n) {
     throw e;
   }
 }
+function PortalFiles({ id }) {
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState('');
+  useEffect(() => {
+    let alive = true;
+    setFiles([]);
+    fetchNoticeFileList(id).then((f) => { if (alive) setFiles(f); }).catch(() => {});
+    return () => { alive = false; };
+  }, [id]);
+  const get = async (f) => {
+    setBusy(f.key);
+    try {
+      saveBlob(dataUrlToBlob(await fetchNoticeFile(f.key, f.parts)), f.name);
+    } catch {
+      alert('ফাইলটি নামানো যায়নি। আবার চেষ্টা করুন।');
+    }
+    setBusy('');
+  };
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {files.map((f) => (
+        <button key={f.key} disabled={!!busy} onClick={() => get(f)} className="inline-flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg bg-emerald-600 text-white disabled:opacity-60">
+          <Download className="w-4 h-4" /> {busy === f.key ? 'লোড হচ্ছে…' : f.name}
+        </button>
+      ))}
+    </div>
+  );
+}
 export function NoticeAttachment({ notice, lang, sign }) {
   const bn = lang === 'bn';
   const [busy, setBusy] = useState('');
@@ -139,6 +168,7 @@ export function NoticeAttachment({ notice, lang, sign }) {
           </div>
         </div>
       )}
+      {notice.fromPortal && <PortalFiles id={String(notice.id).replace(/^pn-/, '')} />}
       <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs text-slate-500 flex items-center gap-1.5">
           <FileText className="w-4 h-4 text-emerald-600" />
